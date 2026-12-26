@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible problem with Agent Tree
+body:
+  - type: markdown
+    attributes:
+      value: Never upload Codex logs, databases, account details or screenshots of private conversations.
+  - type: input
+    id: environment
+    attributes:
+      label: Agent Tree version, macOS version, Mac chip and Codex version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce with synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: effect
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

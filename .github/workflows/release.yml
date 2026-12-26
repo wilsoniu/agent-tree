@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag at the tip of main (for example, v2.4.0)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release for Apple Silicon
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match the tag to the app version
+        shell: bash
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$TAG" == "v$version" ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+      - name: Build, test and package
+        run: |
+          bash scripts/check.sh
+          bash scripts/package.sh
+      - name: Confirm the remote tag and main still match before publishing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for ref in "heads/main" "tags/$TAG"; do
+            commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/$ref" --jq .sha)"
+            if [[ "$commit" != "$GITHUB_SHA" ]]; then
+              echo "::error::Expected $ref to point to the tested commit $GITHUB_SHA"
+              exit 1
+            fi
+          done
+          cd dist
+          shasum -a 256 -c SHA256SUMS
+          gh release create "$TAG" "Agent-Tree-${TAG#v}-Apple-Silicon.zip" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Agent Tree ${TAG#v}" \
+            --notes "For Apple Silicon on macOS 26 or later. The app is ad hoc signed and has not been notarized by Apple." \
+            --generate-notes

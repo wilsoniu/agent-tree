@@ -1,0 +1,14 @@
+.DS_Store
+/build/
+/dist/
+/Releases/
+*.app/
+*.zip
+*.sqlite*
+*.jsonl
+*.log
+*.xcuserstate
+*.dSYM/
+__pycache__/
+.env*
+.codex/
