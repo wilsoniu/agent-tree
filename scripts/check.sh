@@ -1,17 +1,18 @@
 #!/bin/bash
-# Build and test on an Apple Silicon Mac. No Codex account or live session required.
+# Ship arm64 only. Run the test suite natively on either Mac architecture. No Codex account or live session required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 fail() { echo "$*" >&2; exit 1; }
-[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || fail "An Apple Silicon Mac is required."
+host="$(uname -m)"
+[[ "$(uname -s)" == Darwin && ( "$host" == arm64 || "$host" == x86_64 ) ]] || fail "A Mac is required."
 for tool in xcrun sw_vers python3 plutil codesign ditto shasum; do
     command -v "$tool" >/dev/null || fail "Missing tool: $tool"
 done
 os="$(sw_vers -productVersion)"
 sdk="$(xcrun --sdk macosx --show-sdk-version)"
 [[ "${os%%.*}" -ge 26 && "${sdk%%.*}" -ge 26 ]] || fail "macOS 26+ and macOS SDK 26+ are required."
-echo "macOS $os (arm64), SDK $sdk"
+echo "macOS $os (host $host, target arm64), SDK $sdk"
 xcrun --find lipo
 xcrun swiftc --version
 python3 --version
@@ -28,13 +29,22 @@ work="$(mktemp -d "$PWD/build/.check.XXXXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 export CODEX_HOME="$work/codex"
 mkdir "$CODEX_HOME"
-"$app/Contents/MacOS/AgentTree" --check-setup
+smoke="$app/Contents/MacOS/AgentTree"
+if [[ "$host" != arm64 ]]; then
+    # The distributable cannot run on Intel. Build the identical sources for
+    # this smoke test only and leave the temporary binary out of dist/.
+    smoke="$work/AgentTree"
+    xcrun swiftc -swift-version 5 -whole-module-optimization -Onone \
+        -target "$host-apple-macosx26.0" -module-cache-path "$SWIFT_MODULECACHE_PATH" \
+        -framework AppKit -framework SwiftUI -lsqlite3 ./*.swift -o "$smoke"
+fi
+"$smoke" --check-setup
 
 swift_test() {
     local name="$1"
     shift
     echo "Testing $name"
-    xcrun swiftc -swift-version 5 -Onone -target arm64-apple-macosx26.0 \
+    xcrun swiftc -swift-version 5 -Onone -target "$host-apple-macosx26.0" \
         -module-cache-path "$SWIFT_MODULECACHE_PATH" "$@" "tests/$name.swift" -o "$work/$name"
     "$work/$name"
 }
