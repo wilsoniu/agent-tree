@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 @main struct AgentTree:App {
-    @AppStorage("appLanguage") private var language = "en"
+    @AppStorage("appLanguage") private var language = "auto"
     init(){
         let args=Array(CommandLine.arguments.dropFirst())
         if let arg=args.first,arg.hasPrefix("--"){
@@ -41,18 +41,33 @@ import AppKit
     func send(_ name:String){NotificationCenter.default.post(name:Notification.Name("agentCommand"),object:name)}
     var body:some Scene{
         Window("Agent Tree",id:"dashboard"){
-            Dashboard().environment(\.locale, Locale(identifier: language == "zh" ? "zh-Hans" : "en"))
+            Dashboard().environment(\.locale, Locale(identifier: appLanguage(language) == "zh" ? "zh-Hans" : "en"))
         }
             .defaultSize(width:1390,height:870)
             .windowToolbarStyle(.unifiedCompact)
             .commands{
+                CommandGroup(replacing:.appInfo) {
+                    Button(tr("About Agent Tree", "关于 Agent Tree")) {
+                        let title = tr("Built by Wilson", "由 Wilson 开发")
+                        let link = tr("Star on GitHub", "在 GitHub 上加星")
+                        let credits = NSMutableAttributedString(string: title + "\n")
+                        credits.append(NSAttributedString(string: link, attributes: [.link: projectURL]))
+                        let centered = NSMutableParagraphStyle()
+                        centered.alignment = .center
+                        credits.addAttribute(.paragraphStyle, value: centered, range: NSRange(location: 0, length: credits.length))
+                        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+                    }
+                }
                 CommandGroup(replacing:.help) {
                     Picker(tr("Language", "语言"), selection: $language) {
+                        Text(tr("Automatic", "跟随系统")).tag("auto")
                         Text(verbatim:"English").tag("en")
                         Text(verbatim:"简体中文").tag("zh")
                     }.pickerStyle(.menu)
                     Divider()
                     Button(tr("Guide and Parallel Settings", "使用指南与并行设置")){send("guide")}.keyboardShortcut("/",modifiers:[.command,.shift])
+                    Divider()
+                    Link(tr("Agent Tree by Wilson · Star on GitHub", "Wilson 的 Agent Tree · 在 GitHub 上加星"), destination: projectURL)
                 }
                 CommandGroup(after:.toolbar){
                     Button(tr("Agent Graph", "关系图")){send("map")}.keyboardShortcut("1")

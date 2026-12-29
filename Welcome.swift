@@ -94,7 +94,7 @@ private struct Crew: View {
 
 struct Welcome: View {
     @ObservedObject var session: SetupSession
-    @AppStorage("appLanguage") private var language = "en"
+    @AppStorage("appLanguage") private var language = "auto"
     let close: () -> Void
     @Environment(\.colorScheme) private var scheme
     @State private var page: Int
@@ -271,6 +271,7 @@ struct Welcome: View {
                 Crew().foregroundStyle(detail)
                 Spacer()
                 Picker(tr("Language","语言"),selection:$language) {
+                    Text(tr("Automatic", "跟随系统")).tag("auto")
                     Text("English").tag("en")
                     Text("简体中文").tag("zh")
                 }.labelsHidden().pickerStyle(.menu).fixedSize()
@@ -278,8 +279,15 @@ struct Welcome: View {
                 Button(action:close){Image(systemName:"xmark.circle.fill").font(.system(size:18)).foregroundStyle(detail)}
                     .buttonStyle(.plain).accessibilityLabel(tr("Close guide","关闭使用指南")).keyboardShortcut(.cancelAction)
             }
-            Text(showingText ? (example ? tr("Try a parallel review","试试并行检查"):tr("Setup prompt","配置提示词")):tr("Welcome to Agent Tree","欢迎使用 Agent Tree"))
-                .font(.system(size:23,weight:.bold)).foregroundStyle(primary)
+            HStack(alignment:.firstTextBaseline) {
+                Text(showingText ? (example ? tr("Try a parallel review","试试并行检查"):tr("Setup prompt","配置提示词")):tr("Welcome to Agent Tree","欢迎使用 Agent Tree"))
+                    .font(.system(size:23,weight:.bold)).foregroundStyle(primary)
+                Spacer()
+                Link(destination: projectURL) {
+                    Label(tr("Built by Wilson", "由 Wilson 开发"), systemImage: "star")
+                }.font(.system(size:12,weight:.medium)).foregroundStyle(blue)
+                    .help(tr("Star on GitHub", "在 GitHub 上加星"))
+            }
             if showingText {
                 ScrollView {
                     Text(verbatim:prompt).font(.system(size:14)).foregroundStyle(primary)

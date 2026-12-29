@@ -2,7 +2,7 @@
   <img src="Artwork/preview.png" width="92" alt="Agent Tree 图标">
   <h1>Agent Tree</h1>
   <p><strong>一眼看清 Codex 里谁派了谁，双击直达需要你处理的对话。</strong></p>
-  <p><a href="https://github.com/wilsoniu/agent-tree/releases/latest">下载 Apple 芯片版</a> · <a href="README.md">English</a> · <a href="CONTRIBUTING.md">参与开发</a></p>
+  <p><a href="https://github.com/wilsoniu/agent-tree/releases/latest">下载 Apple 芯片版</a> · <a href="https://github.com/wilsoniu/agent-tree/releases">Windows x64 测试版</a> · <a href="README.md">English</a> · <a href="CONTRIBUTING.md">参与开发</a></p>
 </div>
 
 ![Codex 主任务和各层子任务的关系图](docs/images/tree.png)
@@ -21,10 +21,18 @@ Agent Tree 把本地 Codex 会话还原成实时更新的树。沿着连线找�
 
 表格可以比较各分支的运行时长、Token、输出速度和上下文占用。线程可能继承共同历史，直接相加会重复计数。速度取最近 60 秒的平均值，包含等待时间。上下文用最后一次调用的记录估算，缺失数据用横线表示。这些数据适合排查问题，不能直接当作账单。
 
-## 第一次使用
+## Windows 测试版
+
+在 [Releases](https://github.com/wilsoniu/agent-tree/releases) 下载 Windows x64 Beta，完整解压后运行 AgentTree.exe，请保留同目录的 _internal 文件夹。此版未签名。支持本机会话、任务树与指标表。双击跳转需要系统关联 codex://。界面与 Mac 版不同，暂不包含并发配置向导。[Windows 使用说明](windows/README.md)
+
+两个平台首次启动都会跟随系统语言，中文环境显示简体中文，其他语言默认英文，也可手动切换。
+
+**由 [Wilson](https://github.com/wilsoniu) 开发。** 如果帮你找回了那条对话，欢迎给项目[点个 Star](https://github.com/wilsoniu/agent-tree)，或在分享时[注明出处](CREDITS.md)。
+
+## 在 Mac 上第一次使用
 
 1. 使用 **macOS 26 或更新系统及 M1 或更新的 Apple 芯片**。从 [Releases](https://github.com/wilsoniu/agent-tree/releases/latest) 下载 ZIP，解压后将应用拖入「应用程序」。测试包使用本地临时签名，尚未经过 Apple 公证。若系统拦截，可按下方步骤从源码构建。
-2. 默认语言是英文，在引导或工具栏菜单选「中文」。可以跳过配置，在本机 Codex 新会话中试试下面的提示词。
+2. 在引导或工具栏菜单中可以切换语言。可以跳过配置，在本机 Codex 新会话中试试下面的提示词。
 
    > 请派三个子 Agent 分别只读检查项目结构、构建步骤和测试覆盖情况。请汇总发现并附上文件路径。
 

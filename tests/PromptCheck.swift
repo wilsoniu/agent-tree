@@ -2,6 +2,16 @@ import Foundation
 
 @main struct PromptCheck {
     static func main() throws {
+        for locale in ["zh-Hans", "zh-Hant-TW", "zh_CN", "ZH", "zh-HK"] {
+            precondition(resolveLanguage("auto", preferred: locale) == "zh")
+            precondition(resolveLanguage(nil, preferred: locale) == "zh")
+            precondition(resolveLanguage("en", preferred: locale) == "en")
+        }
+        for locale in ["en-US", "es", "fr-CA", "ja-JP", "zho", ""] {
+            precondition(resolveLanguage("auto", preferred: locale) == "en")
+            precondition(resolveLanguage("zh", preferred: locale) == "zh")
+        }
+        precondition(resolveLanguage(nil, preferred: nil) == "en")
         let values = [1,2,3,8,12,16,32,47,48,64,128,301,1024,Int.max]
         let defaults = UserDefaults.standard
         let saved = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
