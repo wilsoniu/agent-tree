@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [main]
@@ -9,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,3 +26,39 @@ jobs:
         run: bash scripts/check.sh
       - name: Verify the signed app, ZIP contents and checksum
         run: bash scripts/package.sh
+      - name: Save Mac build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows CI
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Verify SQLite reader, language selection and Tk views
+        shell: cmd
+        run: |
+          python -m unittest discover -s windows -v || exit /b 1
+          python windows/agent_tree.py --smoke-test || exit /b 1
+      - name: Build and test extracted x64 app
+        shell: cmd
+        run: |
+          python -m pip install pyinstaller==6.22.3 || exit /b 1
+          python windows/package.py || exit /b 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7

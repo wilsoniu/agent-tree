@@ -103,7 +103,7 @@ struct Dashboard:View {
     @Environment(\.scenePhase) private var phase
 
     @State private var columns=NavigationSplitViewVisibility.all
-    @AppStorage("appLanguage") private var language = "en"
+    @AppStorage("appLanguage") private var language = "auto"
     @AppStorage("agentTable") private var table=false
     @AppStorage("agentAppearance") private var theme=0
     @FocusState private var searching:Bool
@@ -242,6 +242,7 @@ struct Dashboard:View {
                 Button(tr("Main Session Details", "主会话详情"),systemImage:"info.circle"){selected=feed.selection}
                 Divider()
                 Picker(tr("Language", "语言"), selection: $language) {
+                    Text(tr("Automatic", "跟随系统")).tag("auto")
                     Text(verbatim:"English").tag("en")
                     Text(verbatim:"简体中文").tag("zh")
                 }

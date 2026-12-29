@@ -2,7 +2,9 @@
 
 Fork the repository and open a pull request against `main`. English and Chinese are both welcome. Wilson (@wilsoniu) handles merges. A passing build does not merge a pull request automatically.
 
-Use an Apple silicon Mac with macOS 26 or newer, Xcode with the macOS 26 SDK or newer, and Python 3. From the repository root, run the same checks as CI.
+For Windows, see [the Windows build and smoke tests](windows/README.md). Pull requests run both platform jobs.
+
+For macOS, use an Apple silicon Mac with macOS 26 or newer, Xcode with the macOS 26 SDK or newer, and Python 3. From the repository root, run the same checks as CI.
 
 ```sh
 bash scripts/check.sh
